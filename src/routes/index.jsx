@@ -7,6 +7,7 @@ import { BlogCultureCreate, BlogCultureList } from '@/pages/culture-blog';
 import Dashboard from '@/pages/dashboard';
 import Login from '@/pages/login';
 import { NewsCreate, NewsList } from '@/pages/news';
+import { NewsCategoryCreate, NewsCategoryList } from '@/pages/news-category';
 import { AllOrder } from '@/pages/order';
 import { PagesCreate, PagesList, PagesDetail } from '@/pages/pages';
 import { ProductsCreate, ProductsList } from '@/pages/products';
@@ -43,6 +44,13 @@ const AppRoute = () => {
             <Route path="create" element={<NewsCreate />} />
             <Route path=":id/edit" element={<NewsCreate />} />
             <Route path=":id/detail" element={<NewsCreate />} />
+          </Route>
+
+          {/* Danh mục công thức: chỉ lermao (menu ẩn với site khác, backend trả 400) */}
+          <Route path="news-categories">
+            <Route path="" element={<NewsCategoryList />} />
+            <Route path="create" element={<NewsCategoryCreate />} />
+            <Route path=":id/edit" element={<NewsCategoryCreate />} />
           </Route>
 
           <Route path="blog-culture">

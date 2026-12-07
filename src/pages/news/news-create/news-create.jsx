@@ -3,18 +3,22 @@ import { ErrorScreen, LoadingScreen } from '@/components/effect-screen';
 import Editor from '@/components/form/editor';
 import FormItemUpload from '@/components/form/form-upload';
 import { useCreateNews, useQueryNewsDetail, useUpdateNews } from '@/services/news.service';
-import { NEWS_TYPE_OPTIONS } from '@/utils/news-types.constants';
-import { API } from '@/utils/API';
+import { useQueryNewsCategoryList } from '@/services/news-category.service';
+import { NEWS_TYPE_OPTIONS, NEWS_TYPES } from '@/utils/news-types.constants';
+import { API, getWebsiteCode } from '@/utils/API';
 import { getHtmlContentWithTOC, showToast, useFormType, useScrollTop } from '@/utils/helper';
 import { WEBSITE_NAME } from '@/utils/resource';
 import { Button, ConfigProvider, DatePicker, Form, Input, Select } from 'antd';
 import locale from 'antd/locale/vi_VN';
 import dayjs from 'dayjs';
 import 'dayjs/locale/vi';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router-dom';
 import GuideGetLink from './guide-get-link';
+
+// Danh mục công thức chỉ áp dụng cho lermao. Site chốt 1 lần khi tải trang (xem utils/API.js) nên tính ở module.
+const RECIPE_CATEGORY_ENABLED = getWebsiteCode() === 'lermao';
 
 const NewsCreate = () => {
   const { id } = useParams();
@@ -25,9 +29,24 @@ const NewsCreate = () => {
   const { isDetail } = useFormType();
   const [hasTableOfContents, setHasTableOfContents] = useState(false);
 
+  // Gọi trước các early return (rules of hooks). Site khác lermao: query tắt, không gọi API.
+  const { data: recipeCategories, isLoading: loadingRecipeCategories } = useQueryNewsCategoryList(
+    NEWS_TYPES.CONG_THUC_PHA_CHE,
+    { enabled: RECIPE_CATEGORY_ENABLED }
+  );
+  const recipeCategoryOptions = useMemo(
+    () =>
+      (recipeCategories || []).map((category) => ({
+        value: category.id,
+        label: category.is_active ? category.name : `${category.name} (đang ẩn)`
+      })),
+    [recipeCategories]
+  );
+
   const onFinish = useCallback(
     (values) => {
-      const { title, htmlContent, description, imagesUrl, type, embedUrl, titleMeta, createdDate } = values || {};
+      const { title, htmlContent, description, imagesUrl, type, embedUrl, titleMeta, createdDate, newsCategoryId } =
+        values || {};
       const fileData = imagesUrl?.fileList || imagesUrl || [];
       const fileList = fileData?.[fileData.length - 1] ? [fileData?.[fileData.length - 1]] : [];
 
@@ -63,7 +82,11 @@ const NewsCreate = () => {
             imagesUrl,
             type,
             embedUrl: embedUrl?.trim() || null,
-            createdDate: createdDate ? createdDate.toISOString() : undefined
+            createdDate: createdDate ? createdDate.toISOString() : undefined,
+            // Chỉ lermao gửi field này (dieptra giữ payload như cũ). Đổi sang type khác thì gỡ danh mục.
+            ...(RECIPE_CATEGORY_ENABLED && {
+              newsCategoryId: type === NEWS_TYPES.CONG_THUC_PHA_CHE ? newsCategoryId ?? null : null
+            })
           };
           id ? updateMutate(data) : createMutate(data);
         })
@@ -84,7 +107,8 @@ const NewsCreate = () => {
     return <ErrorScreen message={errorDetail?.message} className="mt-20" />;
   }
 
-  const { title, description, htmlContent, imagesUrl, type, embedUrl, titleMeta, createdDate } = newsDetail || {};
+  const { title, description, htmlContent, imagesUrl, type, embedUrl, titleMeta, createdDate, newsCategoryId } =
+    newsDetail || {};
 
   const initialImages = Array.isArray(imagesUrl) ? imagesUrl.map((i) => ({ name: '', url: i })) : undefined;
 
@@ -140,6 +164,34 @@ const NewsCreate = () => {
         >
           <Select className="h-10" placeholder="Chọn loại bài viết" disabled={isDetail} options={NEWS_TYPE_OPTIONS} />
         </Form.Item>
+
+        {/* Danh mục công thức (chỉ lermao): chỉ hiện khi loại bài viết là Công thức pha chế */}
+        {RECIPE_CATEGORY_ENABLED && (
+          <Form.Item noStyle shouldUpdate={(prev, cur) => prev.type !== cur.type}>
+            {({ getFieldValue }) =>
+              getFieldValue('type') === NEWS_TYPES.CONG_THUC_PHA_CHE && (
+                <Form.Item
+                  label={<p className="font-bold text-md">Danh mục bài viết</p>}
+                  name="newsCategoryId"
+                  initialValue={newsCategoryId ?? undefined}
+                  extra="Không bắt buộc. Bài chưa có danh mục vẫn hiện ở trang Công thức pha chế."
+                >
+                  <Select
+                    allowClear
+                    showSearch
+                    optionFilterProp="label"
+                    className="h-10"
+                    placeholder="Chọn danh mục bài viết"
+                    disabled={isDetail}
+                    loading={loadingRecipeCategories}
+                    options={recipeCategoryOptions}
+                    notFoundContent="Chưa có danh mục. Tạo ở menu Danh mục bài viết"
+                  />
+                </Form.Item>
+              )
+            }
+          </Form.Item>
+        )}
 
         {/* Ngày tạo: mặc định hiện tại (tạo mới) / ngày cũ (sửa). Không cho chọn tương lai. */}
         <ConfigProvider locale={locale}>

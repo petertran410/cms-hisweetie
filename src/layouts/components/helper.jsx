@@ -40,10 +40,12 @@ export const getMenuList = (userRoles) => {
 
   // Điều hướng URL có ở cả 2 site; dữ liệu tách riêng theo X-Site-Code
   const redirectMenuItem = getMenuItem('Điều hướng URL', 'redirects', <TbArrowsExchange />);
+  // Danh mục công thức: CHỈ lermao (backend chặn site khác)
+  const recipeCategoryMenuItem = getMenuItem('Danh mục bài viết', 'news-categories', <FaFilePen />);
 
   if (userRoles?.includes('ROLE_SUPER_ADMIN')) {
     if (currentWebsite === 'lermao') {
-      return [...menuItemsSuperAdmin, redirectMenuItem];
+      return [...menuItemsSuperAdmin, recipeCategoryMenuItem, redirectMenuItem];
     }
     return [
       ...menuItemsSuperAdmin,
@@ -54,7 +56,7 @@ export const getMenuList = (userRoles) => {
     ];
   } else {
     if (currentWebsite === 'lermao') {
-      return [...menuItemsAdmin, redirectMenuItem];
+      return [...menuItemsAdmin, recipeCategoryMenuItem, redirectMenuItem];
     }
     return [
       ...menuItemsAdmin,
@@ -632,6 +634,30 @@ export const MENU_ROUTES = [
       { title: 'Cập nhật điều hướng', route: '/redirects/:id/edit' }
     ],
     section: 'Cập nhật điều hướng URL'
+  },
+  {
+    key: 'news-categories',
+    route: '/news-categories',
+    breadcrumb: [{ title: 'Danh mục bài viết', route: '/news-categories' }],
+    section: 'Danh sách danh mục bài viết'
+  },
+  {
+    key: 'news-categories/create',
+    route: '/news-categories/create',
+    breadcrumb: [
+      { title: 'Danh mục bài viết', route: '/news-categories' },
+      { title: 'Tạo danh mục', route: '/news-categories/create' }
+    ],
+    section: 'Tạo danh mục bài viết'
+  },
+  {
+    key: 'news-categories/:id/edit',
+    route: '/news-categories/:id/edit',
+    breadcrumb: [
+      { title: 'Danh mục bài viết', route: '/news-categories' },
+      { title: 'Cập nhật danh mục', route: '/news-categories/:id/edit' }
+    ],
+    section: 'Cập nhật danh mục bài viết'
   },
   {
     key: 'settings',

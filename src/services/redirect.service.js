@@ -53,7 +53,7 @@ export const useCreateRedirect = () => {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['GET_REDIRECT_LIST']);
+      queryClient.invalidateQueries({ queryKey: ['GET_REDIRECT_LIST'] });
 
       showToast({ type: 'success', message: 'Tạo redirect thành công' });
       navigate('/redirects');
@@ -80,7 +80,10 @@ export const useUpdateRedirect = (id) => {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['GET_REDIRECT_LIST']);
+      queryClient.invalidateQueries({ queryKey: ['GET_REDIRECT_LIST'] });
+      // Trước đây cú pháp mảng (v4) vô tình invalidate toàn bộ cache, kể cả detail. Giữ hành vi đó cho detail
+      // để lần mở lại trang sửa không hiện dữ liệu cũ rồi bị setFieldsValue ghi đè khi refetch xong.
+      queryClient.invalidateQueries({ queryKey: ['GET_REDIRECT_DETAIL', id] });
 
       showToast({ type: 'success', message: 'Cập nhật redirect thành công' });
       navigate('/redirects');
@@ -105,7 +108,7 @@ export const useDeleteRedirect = () => {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries(['GET_REDIRECT_LIST']);
+      queryClient.invalidateQueries({ queryKey: ['GET_REDIRECT_LIST'] });
 
       showToast({ type: 'success', message: 'Xóa redirect thành công' });
     },
