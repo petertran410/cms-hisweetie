@@ -101,7 +101,7 @@ const NewsCategoryCreate = () => {
               : 'Để trống = tự tạo từ tên. Hệ thống tự chuyển về dạng không dấu, nối bằng dấu gạch ngang.'
           }
         >
-          <Input className="py-2" addonBefore="/cong-thuc-pha-che/" placeholder="tra-sua" maxLength={255} />
+          <Input className="py-2" addonBefore="/cam-nang-pha-che/" placeholder="tra-sua" maxLength={255} />
         </Form.Item>
 
         <Form.Item

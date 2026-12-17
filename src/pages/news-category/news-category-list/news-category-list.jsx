@@ -7,7 +7,7 @@ import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import Action from './action';
 
-const CATEGORY_PATH_PREFIX = '/cong-thuc-pha-che/';
+const CATEGORY_PATH_PREFIX = '/cam-nang-pha-che/';
 
 // Cột không phụ thuộc state/props nên khai báo 1 lần ở module, không tạo lại mỗi lần render.
 const COLUMNS = [
