@@ -95,3 +95,10 @@
     top: 0;
   }
 }
+
+/* Editor compact: thấp khi ít chữ, tự cao theo nội dung, vượt mức tối đa thì cuộn bên trong. */
+.hisweetie-rich-text-editor.hisweetie-editor-compact .reactjs-tiptap-editor > div > div {
+  height: auto;
+  min-height: 280px;
+  max-height: min(90vh, 1000px);
+}

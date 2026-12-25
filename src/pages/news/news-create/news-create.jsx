@@ -36,10 +36,12 @@ const NewsCreate = () => {
   );
   const recipeCategoryOptions = useMemo(
     () =>
-      (recipeCategories || []).map((category) => ({
-        value: category.id,
-        label: category.is_active ? category.name : `${category.name} (đang ẩn)`
-      })),
+      (recipeCategories || [])
+        .filter((category) => !category.is_root) // gốc là trang tổng, không gán bài viết
+        .map((category) => ({
+          value: category.id,
+          label: category.is_active ? category.name : `${category.name} (đang ẩn)`
+        })),
     [recipeCategories]
   );
 

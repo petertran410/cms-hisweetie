@@ -146,7 +146,7 @@ const CategoryEdit = () => {
           name="top_text"
           tooltip="Nội dung HTML từ rich text editor. Hiển thị phía trên danh sách sản phẩm ở trang client, dùng cho SEO."
         >
-          <Editor defaultValue={categoryData?.top_text || ''} />
+          <Editor compact defaultValue={categoryData?.top_text || ''} />
         </Form.Item>
 
         <Form.Item
@@ -154,7 +154,7 @@ const CategoryEdit = () => {
           name="bottom_content"
           tooltip="Nội dung HTML từ rich text editor. Hiển thị phía dưới danh sách sản phẩm ở trang client, dùng cho SEO."
         >
-          <Editor defaultValue={categoryData?.bottom_content || ''} />
+          <Editor compact defaultValue={categoryData?.bottom_content || ''} />
         </Form.Item>
 
         <FormSelectQuery
