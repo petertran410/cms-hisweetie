@@ -1,5 +1,6 @@
 import { ButtonBack } from '@/components/button';
 import { ErrorScreen, LoadingScreen } from '@/components/effect-screen';
+import Editor from '@/components/form/editor';
 import {
   useCreateNewsCategory,
   useQueryNewsCategoryDetail,
@@ -27,17 +28,24 @@ const NewsCategoryCreate = () => {
   const { mutate: createMutate, isPending: loadingCreate } = useCreateNewsCategory();
   const { mutate: updateMutate, isPending: loadingUpdate } = useUpdateNewsCategory(id);
 
+  // Danh mục gốc = trang tổng /cam-nang-pha-che: URL cố định, luôn hiện, không có thứ tự.
+  const isRoot = !!categoryDetail?.is_root;
+
   const onFinish = (values) => {
     const slug = values.slug?.trim();
     const payload = {
       name: values.name.trim(),
-      // Trống: tạo mới thì backend tự tạo từ tên; cập nhật thì giữ slug hiện tại.
-      slug: slug || undefined,
-      priority: values.priority ?? 0,
       meta_title: toNullableText(values.meta_title),
       meta_description: toNullableText(values.meta_description),
       description: toNullableText(values.description),
-      is_active: values.is_active ?? true
+      top_text: toNullableText(values.top_text),
+      bottom_content: toNullableText(values.bottom_content),
+      ...(!isRoot && {
+        // Trống: tạo mới thì backend tự tạo từ tên; cập nhật thì giữ slug hiện tại.
+        slug: slug || undefined,
+        priority: values.priority ?? 0,
+        is_active: values.is_active ?? true
+      })
     };
 
     id ? updateMutate(payload) : createMutate({ ...payload, news_type: NEWS_TYPES.CONG_THUC_PHA_CHE });
@@ -52,6 +60,8 @@ const NewsCategoryCreate = () => {
         meta_title: categoryDetail.meta_title,
         meta_description: categoryDetail.meta_description,
         description: categoryDetail.description,
+        top_text: categoryDetail.top_text,
+        bottom_content: categoryDetail.bottom_content,
         is_active: categoryDetail.is_active ?? true
       });
     }
@@ -92,7 +102,15 @@ const NewsCategoryCreate = () => {
           <Input className="py-2" placeholder="Ví dụ: Trà sữa" maxLength={255} />
         </Form.Item>
 
+        {isRoot && (
+          <p className="text-gray-500 mb-6">
+            Đây là trang tổng <b>/cam-nang-pha-che</b>. Đổi tên sẽ đổi tiêu đề trang, menu và breadcrumb; đường dẫn giữ
+            nguyên.
+          </p>
+        )}
+
         <Form.Item
+          hidden={isRoot}
           label={<p className="font-bold text-md">Slug (đường dẫn)</p>}
           name="slug"
           extra={
@@ -105,6 +123,7 @@ const NewsCategoryCreate = () => {
         </Form.Item>
 
         <Form.Item
+          hidden={isRoot}
           label={<p className="font-bold text-md">Thứ tự hiển thị</p>}
           name="priority"
           extra="Số nhỏ đứng trước trong dropdown Công Thức."
@@ -124,7 +143,23 @@ const NewsCategoryCreate = () => {
           <TextArea className="py-2" placeholder="Mô tả ngắn về danh mục (không bắt buộc)" rows={3} />
         </Form.Item>
 
-        <Form.Item name="is_active" valuePropName="checked">
+        <Form.Item
+          label={<p className="font-bold text-md">Top Text (ô phía trên danh sách bài viết)</p>}
+          name="top_text"
+          tooltip="Nội dung HTML từ rich text editor, dùng cho SEO."
+        >
+          <Editor compact defaultValue={categoryDetail?.top_text || ''} />
+        </Form.Item>
+
+        <Form.Item
+          label={<p className="font-bold text-md">Bottom Content (ô phía dưới danh sách bài viết)</p>}
+          name="bottom_content"
+          tooltip="Nội dung HTML từ rich text editor, dùng cho SEO."
+        >
+          <Editor compact defaultValue={categoryDetail?.bottom_content || ''} />
+        </Form.Item>
+
+        <Form.Item name="is_active" valuePropName="checked" hidden={isRoot}>
           <Checkbox>
             <span className="font-bold text-md">Hiển thị trên website</span>
           </Checkbox>

@@ -123,7 +123,8 @@ const extensions = [
 ];
 
 const Editor = (props) => {
-  const { defaultValue, disabled, onChange, showCreateTableOfContents, getCreateTableOfContents } = props;
+  // compact: khung cao theo nội dung (dùng cho nội dung ngắn). Mặc định: khung cao cố định như cũ.
+  const { defaultValue, disabled, onChange, showCreateTableOfContents, getCreateTableOfContents, compact } = props;
   const [content, setContent] = useState(defaultValue || '');
   const [contentModalHtml, setContentModalHtml] = useState();
   const [showModalHtml, setShowModalHtml] = useState(false);
@@ -254,7 +255,7 @@ const Editor = (props) => {
   locale.setLang('vi');
 
   return (
-    <div className="relative hisweetie-rich-text-editor" key={key}>
+    <div className={`relative hisweetie-rich-text-editor${compact ? ' hisweetie-editor-compact' : ''}`} key={key}>
       {showCreateTableOfContents && (
         <div className="mb-5 flex items-center gap-2">
           <Checkbox checked={createTableOfContents} onChange={(e) => setCreateTableOfContents(e.target.checked)}>

@@ -7,7 +7,7 @@ import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import Action from './action';
 
-const CATEGORY_PATH_PREFIX = '/cam-nang-pha-che/';
+const ROOT_PATH = '/cam-nang-pha-che';
 
 // Cột không phụ thuộc state/props nên khai báo 1 lần ở module, không tạo lại mỗi lần render.
 const COLUMNS = [
@@ -22,34 +22,47 @@ const COLUMNS = [
     title: 'Tên danh mục',
     dataIndex: 'name',
     width: 220,
-    render: (text) => <div className="font-medium text-gray-800">{text}</div>
+    render: (text, { is_root }) => (
+      <div className="font-medium text-gray-800">
+        {text}
+        {is_root && (
+          <Tag color="blue" className="ml-2">
+            Danh mục gốc
+          </Tag>
+        )}
+      </div>
+    )
   },
   {
     title: 'Đường dẫn',
     dataIndex: 'slug',
     width: 320,
-    render: (slug) => <div className="text-blue-600 break-all">{`${CATEGORY_PATH_PREFIX}${slug}`}</div>
+    render: (slug, { is_root }) => (
+      <div className="text-blue-600 break-all">{is_root ? ROOT_PATH : `${ROOT_PATH}/${slug}`}</div>
+    )
   },
   {
     title: 'Thứ tự',
     dataIndex: 'priority',
     width: 90,
     align: 'center',
-    render: (priority) => priority ?? 0
+    render: (priority, { is_root }) => (is_root ? '—' : priority ?? 0)
   },
   {
     title: 'Số bài viết',
     dataIndex: 'article_count',
     width: 110,
     align: 'center',
-    render: (count) => Number(count) || 0
+    render: (count, { is_root }) => (is_root ? '—' : Number(count) || 0)
   },
   {
     title: 'Trạng thái',
     dataIndex: 'is_active',
     width: 110,
     align: 'center',
-    render: (active) => (active ? <Tag color="green">Đang hiện</Tag> : <Tag color="default">Đang ẩn</Tag>)
+    // Gốc là trang tổng, luôn hiện (không xét is_active).
+    render: (active, { is_root }) =>
+      active || is_root ? <Tag color="green">Đang hiện</Tag> : <Tag color="default">Đang ẩn</Tag>
   },
   {
     title: 'Hành động',
@@ -78,8 +91,8 @@ const NewsCategoryList = () => {
         </Link>
       </div>
       <p className="text-gray-500 mb-6">
-        Danh mục đang hiện sẽ nằm trong dropdown &quot;Công Thức&quot; trên header website, sắp xếp theo Thứ tự tăng
-        dần.
+        Danh mục gốc là trang tổng {ROOT_PATH}. Các danh mục đang hiện nằm trong dropdown của mục này trên header
+        website, sắp xếp theo Thứ tự tăng dần.
       </p>
 
       {error ? (

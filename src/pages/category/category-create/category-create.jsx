@@ -63,7 +63,7 @@ const CategoryCreate = () => {
           name="top_text"
           tooltip="Nội dung HTML từ rich text editor. Hiển thị phía trên danh sách sản phẩm ở trang client, dùng cho SEO."
         >
-          <Editor defaultValue="" />
+          <Editor compact defaultValue="" />
         </Form.Item>
 
         <Form.Item
@@ -71,7 +71,7 @@ const CategoryCreate = () => {
           name="bottom_content"
           tooltip="Nội dung HTML từ rich text editor. Hiển thị phía dưới danh sách sản phẩm ở trang client, dùng cho SEO."
         >
-          <Editor defaultValue="" />
+          <Editor compact defaultValue="" />
         </Form.Item>
 
         <FormSelectQuery

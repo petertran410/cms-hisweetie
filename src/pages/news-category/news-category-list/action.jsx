@@ -31,7 +31,9 @@ const Action = ({ item }) => {
         onClick={() => navigate(`/news-categories/${item.id}/edit`)}
         title="Chỉnh sửa"
       />
-      <Button type="link" danger icon={<FaTrash />} onClick={handleDelete} title="Xóa" loading={deleteLoading} />
+      {!item.is_root && (
+        <Button type="link" danger icon={<FaTrash />} onClick={handleDelete} title="Xóa" loading={deleteLoading} />
+      )}
     </Space>
   );
 };
