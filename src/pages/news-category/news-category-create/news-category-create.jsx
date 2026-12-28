@@ -28,7 +28,7 @@ const NewsCategoryCreate = () => {
   const { mutate: createMutate, isPending: loadingCreate } = useCreateNewsCategory();
   const { mutate: updateMutate, isPending: loadingUpdate } = useUpdateNewsCategory(id);
 
-  // Danh mục gốc = trang tổng /cam-nang-pha-che: URL cố định, luôn hiện, không có thứ tự.
+  // Danh mục gốc = trang tổng (/cam-nang-pha-che, /workshop-pha-che, /tin-tuc): URL cố định, luôn hiện, không có thứ tự.
   const isRoot = !!categoryDetail?.is_root;
 
   const onFinish = (values) => {
@@ -104,8 +104,8 @@ const NewsCategoryCreate = () => {
 
         {isRoot && (
           <p className="text-gray-500 mb-6">
-            Đây là trang tổng <b>/cam-nang-pha-che</b>. Đổi tên sẽ đổi tiêu đề trang, menu và breadcrumb; đường dẫn giữ
-            nguyên.
+            Đây là trang tổng <b>/{categoryDetail.slug}</b>. Đổi tên sẽ đổi tiêu đề trang, menu và breadcrumb; đường dẫn
+            giữ nguyên.
           </p>
         )}
 
