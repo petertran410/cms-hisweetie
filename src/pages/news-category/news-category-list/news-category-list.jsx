@@ -1,13 +1,13 @@
 import { ErrorScreen } from '@/components/effect-screen';
 import { useQueryNewsCategoryList } from '@/services/news-category.service';
-import { NEWS_TYPES } from '@/utils/news-types.constants';
 import { WEBSITE_NAME } from '@/utils/resource';
 import { Button, Table, Tag } from 'antd';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 import Action from './action';
 
-const ROOT_PATH = '/cam-nang-pha-che';
+// Chỉ Cẩm nang pha chế có danh mục con; mỗi danh mục gốc là 1 trang tổng /<slug>.
+const CHILD_PATH_PREFIX = '/cam-nang-pha-che';
 
 // Cột không phụ thuộc state/props nên khai báo 1 lần ở module, không tạo lại mỗi lần render.
 const COLUMNS = [
@@ -38,7 +38,7 @@ const COLUMNS = [
     dataIndex: 'slug',
     width: 320,
     render: (slug, { is_root }) => (
-      <div className="text-blue-600 break-all">{is_root ? ROOT_PATH : `${ROOT_PATH}/${slug}`}</div>
+      <div className="text-blue-600 break-all">{is_root ? `/${slug}` : `${CHILD_PATH_PREFIX}/${slug}`}</div>
     )
   },
   {
@@ -74,7 +74,7 @@ const COLUMNS = [
 ];
 
 const NewsCategoryList = () => {
-  const { data, isLoading, error } = useQueryNewsCategoryList(NEWS_TYPES.CONG_THUC_PHA_CHE);
+  const { data, isLoading, error } = useQueryNewsCategoryList();
 
   return (
     <div>
@@ -91,8 +91,8 @@ const NewsCategoryList = () => {
         </Link>
       </div>
       <p className="text-gray-500 mb-6">
-        Danh mục gốc là trang tổng {ROOT_PATH}. Các danh mục đang hiện nằm trong dropdown của mục này trên header
-        website, sắp xếp theo Thứ tự tăng dần.
+        Danh mục gốc là các trang tổng trên menu website. Danh mục còn lại nằm trong dropdown của mục{' '}
+        {CHILD_PATH_PREFIX}, sắp xếp theo Thứ tự tăng dần.
       </p>
 
       {error ? (

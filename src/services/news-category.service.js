@@ -15,6 +15,7 @@ const toList = (response) => {
   return [];
 };
 
+// Không truyền type = lấy mọi loại (trang Danh mục bài viết).
 export const useQueryNewsCategoryList = (type, { enabled = true } = {}) => {
   return useQuery({
     queryKey: [LIST_KEY, type],
@@ -26,7 +27,7 @@ export const useQueryNewsCategoryList = (type, { enabled = true } = {}) => {
 
       return toList(response);
     },
-    enabled: enabled && !!type
+    enabled
   });
 };
 
