@@ -251,3 +251,24 @@ export const useToggleNewsVisibility = () => {
     }
   });
 };
+
+// Ghim / bỏ ghim bài nổi bật (backend tự bỏ ghim bài cũ, cả site chỉ 1 bài).
+export const useToggleNewsFeatured = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ newsId }) =>
+      API.request({
+        url: `/api/news/toggle-featured/${newsId}`,
+        method: 'PATCH'
+      }),
+    onSuccess: (data) => {
+      showToast({ type: 'success', message: data?.message || 'Cập nhật ghim thành công' });
+      queryClient.invalidateQueries({ queryKey: ['GET_NEWS_LIST'] });
+      queryClient.invalidateQueries({ queryKey: ['GET_NEWS_DETAIL'] });
+    },
+    onError: (e) => {
+      showToast({ type: 'error', message: `Thao tác thất bại. ${e.message}` });
+    }
+  });
+};

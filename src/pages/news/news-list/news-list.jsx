@@ -1,5 +1,6 @@
-import { useQueryNewsList, useToggleNewsVisibility } from '../../../services/news.service';
+import { useQueryNewsList, useToggleNewsFeatured, useToggleNewsVisibility } from '../../../services/news.service';
 import { getNewsTypeLabel, NEWS_TYPE_OPTIONS } from '../../../utils/news-types.constants';
+import { getWebsiteCode } from '../../../utils/API';
 import { convertTimestamp } from '../../../utils/helper';
 import { WEBSITE_NAME } from '../../../utils/resource';
 import { Tag, Button, Table, Pagination, Switch, Tooltip, message } from 'antd';
@@ -10,10 +11,14 @@ import { useState } from 'react';
 import Action from './action';
 import NewsFilter from './news-filter';
 
+// Ghim bài nổi bật chỉ dùng cho site lermao, loại bài nào cũng được nhưng cả site chỉ 1 bài. Site chốt 1 lần khi tải trang (xem utils/API.js).
+const FEATURED_ENABLED = getWebsiteCode() === 'lermao';
+
 const NewsList = () => {
   const navigate = useNavigate();
   const { data, isLoading, error } = useQueryNewsList();
   const { mutate: toggleVisibility } = useToggleNewsVisibility();
+  const { mutate: toggleFeatured, isPending: isTogglingFeatured, variables: featuredVariables } = useToggleNewsFeatured();
   const [togglingIds, setTogglingIds] = useState(new Set());
 
   const {
@@ -193,6 +198,37 @@ const NewsList = () => {
         );
       }
     },
+    ...(FEATURED_ENABLED
+      ? [
+          {
+            title: 'Ghim nổi bật',
+            key: 'featured',
+            width: 110,
+            align: 'center',
+            render: (record) => {
+              const isFeatured = record.is_featured === true;
+              const isHidden = record.is_visible !== true;
+              const tooltip = isFeatured
+                ? 'Bỏ ghim khỏi trang Giới thiệu'
+                : isHidden
+                  ? 'Bài đang ẩn, hãy hiển thị trước khi ghim'
+                  : 'Ghim lên khung lớn trang Giới thiệu (thay bài đang ghim)';
+
+              return (
+                <Tooltip title={tooltip}>
+                  <Switch
+                    checked={isFeatured}
+                    loading={isTogglingFeatured && featuredVariables?.newsId === record.id}
+                    disabled={isTogglingFeatured || (isHidden && !isFeatured)}
+                    size="small"
+                    onChange={() => toggleFeatured({ newsId: record.id })}
+                  />
+                </Tooltip>
+              );
+            }
+          }
+        ]
+      : []),
     {
       title: 'Ngày tạo',
       dataIndex: 'createdDate',
